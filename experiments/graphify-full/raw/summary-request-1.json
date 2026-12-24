@@ -1,0 +1,101 @@
+{
+ "duration_api_ms": 21962,
+ "stop_reason": "end_turn",
+ "session_id": "41a7cc46-ab02-48d7-952b-b93b733134eb",
+ "total_cost_usd": 0.0698038,
+ "usage": {
+  "input_tokens": 34,
+  "cache_creation_input_tokens": 23819,
+  "cache_read_input_tokens": 54718,
+  "output_tokens": 3332,
+  "output_tokens_details": {
+   "thinking_tokens": 1087
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 23819,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "not_available",
+  "iterations": [
+   {
+    "input_tokens": 8,
+    "output_tokens": 1575,
+    "cache_read_input_tokens": 22392,
+    "cache_creation_input_tokens": 1427,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1427
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-4-5-20251001": {
+   "inputTokens": 34,
+   "outputTokens": 3332,
+   "cacheReadInputTokens": 54718,
+   "cacheCreationInputTokens": 23819,
+   "webSearchRequests": 0,
+   "costUSD": 0.0698038,
+   "contextWindow": 200000,
+   "maxOutputTokens": 32000,
+   "thinkingTokens": 1087,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 23819,
+   "canonicalModel": "claude-haiku-4-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 14,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "Based on the code analysis, here's the complete Flask request lifecycle from `wsgi_app()` through the response, with every method in order:\n\n## **Request Entry & Context Setup**\n1. **`wsgi_app(environ, start_response)`** - WSGI entry point\n2. **`request_context(environ)`** - Creates request context\n3. **`ctx.push()`** - Pushes request context onto stack\n\n## **Main Dispatch Flow**\n4. **`full_dispatch_request(ctx)`** - Orchestrates request handling\n\n## **Pre-Request Phase**\n5. **`request_started.send()`** - Signal sent to listeners\n6. **`preprocess_request(ctx)`** - Runs pre-dispatch hooks\n   - Calls registered `url_value_preprocessors` (unnamed in loop)\n   - **`ensure_sync(before_func)()`** - Wraps/calls `before_request` handlers\n\n## **Routing & View Dispatch**\n7. **`dispatch_request(ctx)`** - Routes request to view\n   - **`raise_routing_exception(request)`** - Checks for routing errors (if applicable)\n   - **`make_default_options_response(ctx)`** - For OPTIONS requests (if applicable)\n   - **`ensure_sync(view_function)()`** - Wraps and calls view function\n\n## **Exception Handling (if view raises)**\n8. **`handle_user_exception(ctx, e)`** - Handles view exceptions\n   - **`handle_http_exception(ctx, e)`** - For HTTPException (if applicable)\n     - **`_find_error_handler(e, blueprints)`** - Locates error handler\n     - **`ensure_sync(handler)(e)`** - Calls error handler\n   - **`_find_error_handler(e, blueprints)`** - For other exceptions\n   - **`ensure_sync(handler)(e)`** - Calls error handler\n\n## **Unhandled Exception Handling (if wsgi_app catches)**\n9. **`handle_exception(ctx, e)`** - For uncaught exceptions\n   - **`got_request_exception.send()`** - Signal sent\n   - **`log_exception(ctx, exc_info)`** - Logs the exception\n   - **`_find_error_handler(500_error, blueprints)`** - Finds 500 handler\n   - **`ensure_sync(handler)(server_error)`** - Calls 500 handler\n\n## **Response Finalization**\n10. **`finalize_request(ctx, rv)`** - Converts result to response\n11. **`make_response(rv)`** - Converts return value to Response object\n12. **`process_response(ctx, response)`** - Post-request processing\n    - **`ensure_sync(after_func)(response)`** - Calls `after_request` handlers\n    - **`_get_session()`** - Gets session from context\n    - **`session_interface.save_session()`** - Persists session\n13. **`request_finished.send()`** - Signal sent to listeners\n\n## **Context Teardown**\n14. **`ctx.pop(error)`** - Pops context (runs teardown handlers)\n15. **`response(environ, start_response)`** - Returns WSGI response to server\n\n**Key helper methods called throughout:** `ensure_sync()`, `async_to_sync()` (wraps async views), `_find_error_handler()` (looks up handler in MRO/blueprints), `trap_http_exception()` (checks if HTTPException should be handled).",
+ "ttft_ms": 2863,
+ "type": "result",
+ "duration_ms": 22092,
+ "uuid": "cac5ca2b-a250-4b42-9215-c81a775e9a8d",
+ "ttft_stream_ms": 698,
+ "time_to_request_ms": 112,
+ "first_content_frame_ms": 698,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

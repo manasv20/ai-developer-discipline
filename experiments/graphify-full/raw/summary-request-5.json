@@ -1,0 +1,101 @@
+{
+ "duration_api_ms": 24134,
+ "stop_reason": "end_turn",
+ "session_id": "2a0bbcde-4765-4ea9-920a-4cab38db304c",
+ "total_cost_usd": 0.046860000000000006,
+ "usage": {
+  "input_tokens": 58,
+  "cache_creation_input_tokens": 8865,
+  "cache_read_input_tokens": 130170,
+  "output_tokens": 3211,
+  "output_tokens_details": {
+   "thinking_tokens": 985
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 8865,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "not_available",
+  "iterations": [
+   {
+    "input_tokens": 8,
+    "output_tokens": 1270,
+    "cache_read_input_tokens": 22423,
+    "cache_creation_input_tokens": 418,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 418
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-4-5-20251001": {
+   "inputTokens": 58,
+   "outputTokens": 3211,
+   "cacheReadInputTokens": 130170,
+   "cacheCreationInputTokens": 8865,
+   "webSearchRequests": 0,
+   "costUSD": 0.046860000000000006,
+   "contextWindow": 200000,
+   "maxOutputTokens": 32000,
+   "thinkingTokens": 985,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 8865,
+   "canonicalModel": "claude-haiku-4-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 14,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "Based on the Flask source code, here's the complete request lifecycle from `wsgi_app()` through `dispatch_request()` to response:\n\n## WSGI Application Entry\n\n1. **`__call__()`** \u2014 WSGI server entry point\n2. **`wsgi_app()`** \u2014 Main WSGI application\n\n## Context Setup\n3. **`request_context()`** \u2014 Creates request and app contexts\n4. **`ctx.push()`** \u2014 Activates contexts\n\n## Main Dispatch (Normal Path)\n5. **`full_dispatch_request()`** \u2014 Orchestrates request processing\n6. **Signal: `request_started`** \u2014 Emitted before processing\n7. **`preprocess_request()`** \u2014 Runs before-request hooks\n   - Calls `url_value_preprocessors` (registered for each blueprint)\n   - Calls `before_request_funcs` via `ensure_sync()`\n8. **`dispatch_request()`** \u2014 Routes request and calls view\n   - `raise_routing_exception()` \u2014 If routing failed\n   - `make_default_options_response()` \u2014 For OPTIONS requests\n   - `ensure_sync(view_functions[endpoint])()` \u2014 Calls view function\n9. **`handle_user_exception()`** \u2014 If exception during dispatch\n   - `trap_http_exception()` \u2014 Checks if should be trapped\n   - `handle_http_exception()` \u2014 For HTTP exceptions\n   - `_find_error_handler()` \u2014 Finds custom error handler\n   - `ensure_sync(handler)()` \u2014 Calls error handler\n10. **`finalize_request()`** \u2014 Converts return value to response\n    - `make_response()` \u2014 Converts view return to Response object\n    - `process_response()` \u2014 Runs after-request hooks\n      - Calls `after_request_funcs` via `ensure_sync()`\n    - **Signal: `request_finished`** \u2014 Emitted after processing\n\n## Error Path (Unhandled Exception)\n11. **`handle_exception()`** \u2014 Called if exception escapes dispatch\n    - **Signal: `got_request_exception`**\n    - `log_exception()` \u2014 Logs error (if not in debug/testing)\n    - `_find_error_handler()` \u2014 Finds 500 handler\n    - `ensure_sync(handler)()` \u2014 Calls 500 handler\n    - `finalize_request()` \u2014 Finalizes error response (same as step 10)\n\n## Context Teardown\n12. **`ctx.pop()`** \u2014 Cleans up contexts\n13. **`response(environ, start_response)`** \u2014 Calls WSGI response callable\n14. Response sent to WSGI server\n\n**Key observation:** `ensure_sync()` wraps every user-provided callable (views, handlers, hooks) to convert async functions to sync for WSGI compatibility. The `_find_error_handler()` and `trap_http_exception()` methods are in `sansio/app.py` and handle exception routing before the Flask-specific HTTP exception handling in `app.py`.",
+ "ttft_ms": 2354,
+ "type": "result",
+ "duration_ms": 24293,
+ "uuid": "342eb942-21d4-46cd-9fa2-a6e6a653f4d6",
+ "ttft_stream_ms": 555,
+ "time_to_request_ms": 126,
+ "first_content_frame_ms": 555,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

@@ -1,0 +1,101 @@
+{
+ "duration_api_ms": 20771,
+ "stop_reason": "end_turn",
+ "session_id": "64bd18fd-20cf-4eb0-abee-224aff95a0ab",
+ "total_cost_usd": 0.04955520000000001,
+ "usage": {
+  "input_tokens": 42,
+  "cache_creation_input_tokens": 15249,
+  "cache_read_input_tokens": 65402,
+  "output_tokens": 2495,
+  "output_tokens_details": {
+   "thinking_tokens": 1552
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 15249,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "not_available",
+  "iterations": [
+   {
+    "input_tokens": 8,
+    "output_tokens": 1424,
+    "cache_read_input_tokens": 24399,
+    "cache_creation_input_tokens": 680,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 680
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-4-5-20251001": {
+   "inputTokens": 42,
+   "outputTokens": 2495,
+   "cacheReadInputTokens": 65402,
+   "cacheCreationInputTokens": 15249,
+   "webSearchRequests": 0,
+   "costUSD": 0.04955520000000001,
+   "contextWindow": 200000,
+   "maxOutputTokens": 32000,
+   "thinkingTokens": 1552,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 15249,
+   "canonicalModel": "claude-haiku-4-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 5,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "Based on my analysis of the Flask codebase, here's the complete call chain for `flask run`, listing every function involved in order:\n\n## Entry and CLI Setup\n1. **`main()`** \u2014 Entry point that calls `cli.main()`\n2. **`FlaskGroup.make_context()`** \u2014 Click creates the context, sets `FLASK_RUN_FROM_CLI` environment variable\n3. **Click's internal routing** \u2014 Dispatches to the `run` command\n\n## Application Loading\n4. **`run_command()`** \u2014 The `flask run` command handler (decorated with `@click.command(\"run\")`)\n5. **`ScriptInfo.load_app()`** \u2014 Loads the Flask application\n6. **`prepare_import()`** \u2014 Converts a file path to a module name and updates `sys.path`\n7. **`locate_app()`** \u2014 Imports the module and locates the app within it\n8. **`__import__()`** \u2014 Built-in Python function that imports the module\n9. **`find_best_app()`** OR **`find_app_by_string()`** \u2014 Finds the Flask app instance:\n   - `find_best_app()` looks for `app`, `application`, Flask instances, or factory functions like `create_app`/`make_app`\n   - `find_app_by_string()` parses and retrieves a specifically named attribute/function\n10. **`_called_with_wrong_args()`** \u2014 Helper to validate factory function calls (if applicable)\n11. **`get_debug_flag()`** \u2014 Retrieves the debug flag from environment\n12. **`app.debug` setter** \u2014 Sets debug mode on the app\n\n## Server Launch\n13. **`show_server_banner()`** \u2014 Displays startup messages\n14. **`is_running_from_reloader()`** \u2014 Checks if already in reloader (from werkzeug)\n15. **`run_simple()`** \u2014 Werkzeug's function that actually starts the development server with optional reloader and debugger\n\nThe critical path is: **`main()` \u2192 `run_command()` \u2192 `info.load_app()` \u2192 `prepare_import()` \u2192 `locate_app()` \u2192 `__import__()` \u2192 `find_best_app()` or `find_app_by_string()` \u2192 `run_simple()`**",
+ "ttft_ms": 1705,
+ "type": "result",
+ "duration_ms": 21080,
+ "uuid": "9dd85c07-47bc-4d8d-85c4-c9d658266604",
+ "ttft_stream_ms": 784,
+ "time_to_request_ms": 131,
+ "first_content_frame_ms": 785,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

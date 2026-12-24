@@ -1,0 +1,101 @@
+{
+ "duration_api_ms": 18544,
+ "stop_reason": "end_turn",
+ "session_id": "fc3dcd97-7b96-479d-a677-52da4376de2a",
+ "total_cost_usd": 0.0386039,
+ "usage": {
+  "input_tokens": 26,
+  "cache_creation_input_tokens": 9534,
+  "cache_read_input_tokens": 48199,
+  "output_tokens": 2938,
+  "output_tokens_details": {
+   "thinking_tokens": 949
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 9534,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "not_available",
+  "iterations": [
+   {
+    "input_tokens": 8,
+    "output_tokens": 1316,
+    "cache_read_input_tokens": 20245,
+    "cache_creation_input_tokens": 3266,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 3266
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-4-5-20251001": {
+   "inputTokens": 26,
+   "outputTokens": 2938,
+   "cacheReadInputTokens": 48199,
+   "cacheCreationInputTokens": 9534,
+   "webSearchRequests": 0,
+   "costUSD": 0.0386039,
+   "contextWindow": 200000,
+   "maxOutputTokens": 32000,
+   "thinkingTokens": 949,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 9534,
+   "canonicalModel": "claude-haiku-4-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 12,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "Based on my analysis of the Flask source code, here are all the methods involved in exception handling, organized by exception type:\n\n## **HTTP Exception Path** (e.g., `abort(404)`)\n\nWhen a view raises an HTTP exception:\n\n1. **`wsgi_app()`** \u2014 Entry point, pushes context, calls `full_dispatch_request()`\n2. **`full_dispatch_request()`** \u2014 Calls `preprocess_request()`, then `dispatch_request()`\n3. **`preprocess_request()`** \u2014 Runs `before_request` handlers\n4. **`dispatch_request()`** \u2014 Calls the view function (exception raised here)\n5. **`handle_user_exception()`** \u2014 Catches exception from `full_dispatch_request()`\n6. **`trap_http_exception()`** \u2014 Checks if HTTPException should be treated as a regular error\n7. **`handle_http_exception()`** \u2014 Handles HTTP exceptions (if not trapped)\n8. **`_find_error_handler()`** \u2014 Looks for registered error handler\n9. **`_get_exc_class_and_code()`** \u2014 Helper to extract exception class and HTTP code\n10. **`ensure_sync()`** \u2014 Wraps async handlers for sync execution (if handler found)\n11. **`finalize_request()`** \u2014 Finalizes the response\n12. **`make_response()`** \u2014 Converts return value to Response object\n13. **`process_response()`** \u2014 Runs `after_request` handlers and saves session\n\n## **Unhandled Exception Path** (e.g., `1 / 0`)\n\nWhen a view raises a non-HTTP exception with no handler:\n\n1. **`wsgi_app()`** \u2014 Entry point, pushes context, calls `full_dispatch_request()`\n2. **`full_dispatch_request()`** \u2014 Calls `preprocess_request()`, then `dispatch_request()`\n3. **`preprocess_request()`** \u2014 Runs `before_request` handlers\n4. **`dispatch_request()`** \u2014 Calls the view function (exception raised here)\n5. **`handle_user_exception()`** \u2014 Catches exception from `full_dispatch_request()`\n6. **`_find_error_handler()`** \u2014 Looks for a handler for the exception type\n7. Exception **re-raised** if no handler found\n8. **`handle_exception()`** \u2014 Catches unhandled exception in `wsgi_app()`\n9. **`got_request_exception.send()`** \u2014 Sends signal (via `ensure_sync()`)\n10. **`log_exception()`** \u2014 Logs the exception if not propagating\n11. **`_find_error_handler()`** \u2014 Looks for `InternalServerError` (500) handler\n12. **`ensure_sync()`** \u2014 Wraps error handler (if found)\n13. **`finalize_request(from_error_handler=True)`** \u2014 Finalizes with safe error handling\n14. **`make_response()`** \u2014 Converts to Response\n15. **`process_response()`** \u2014 Runs `after_request` handlers\n\nBoth paths eventually call `process_response()` \u2192 `ensure_sync()` for each `after_request` function, and `ctx.pop()` is called in the finally block of `wsgi_app()` to clean up the context.",
+ "ttft_ms": 3057,
+ "type": "result",
+ "duration_ms": 18680,
+ "uuid": "8cf9a23c-2672-42d3-8add-d4c5185f4754",
+ "ttft_stream_ms": 612,
+ "time_to_request_ms": 123,
+ "first_content_frame_ms": 612,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

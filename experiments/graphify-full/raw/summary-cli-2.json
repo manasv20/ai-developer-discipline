@@ -1,0 +1,101 @@
+{
+ "duration_api_ms": 14474,
+ "stop_reason": "end_turn",
+ "session_id": "623a4438-e75e-46f2-992f-b61b4ec156b6",
+ "total_cost_usd": 0.035078500000000006,
+ "usage": {
+  "input_tokens": 34,
+  "cache_creation_input_tokens": 9408,
+  "cache_read_input_tokens": 70985,
+  "output_tokens": 1826,
+  "output_tokens_details": {
+   "thinking_tokens": 663
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 9408,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "not_available",
+  "iterations": [
+   {
+    "input_tokens": 8,
+    "output_tokens": 885,
+    "cache_read_input_tokens": 22440,
+    "cache_creation_input_tokens": 937,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 937
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-4-5-20251001": {
+   "inputTokens": 34,
+   "outputTokens": 1826,
+   "cacheReadInputTokens": 70985,
+   "cacheCreationInputTokens": 9408,
+   "webSearchRequests": 0,
+   "costUSD": 0.035078500000000006,
+   "contextWindow": 200000,
+   "maxOutputTokens": 32000,
+   "thinkingTokens": 663,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 9408,
+   "canonicalModel": "claude-haiku-4-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 7,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "Based on the code, here's the complete function chain for `flask run`:\n\n## Functions involved in finding and loading the app:\n\n1. **`run_command()`** (src/flask/cli.py:934) \u2014 Entry point for `flask run` command\n2. **`ScriptInfo.load_app()`** (src/flask/cli.py:333) \u2014 Loads app if not already loaded\n3. **`prepare_import()`** (src/flask/cli.py:200) \u2014 Converts file path to Python module name\n4. **`locate_app()`** (src/flask/cli.py:241) \u2014 Locates the Flask app in a module\n5. **`__import__()`** \u2014 Built-in Python function to import the module\n6. Either **`find_best_app()`** (src/flask/cli.py:41) or **`find_app_by_string()`** (src/flask/cli.py:120):\n   - `find_best_app()` is called if no specific app name provided \u2014 searches for `app`, `application`, then factory functions like `create_app()` or `make_app()`\n   - `find_app_by_string()` is called if app name is specified \u2014 parses it and retrieves/calls it\n7. **`_called_with_wrong_args()`** (src/flask/cli.py:94) \u2014 Helper to check if factory call failed due to wrong args (called conditionally)\n\n## Post-loading:\n\n8. **`get_debug_flag()`** (src/flask/helpers.py:28) \u2014 Gets debug flag\n9. **`show_server_banner()`** \u2014 Shows server startup message\n10. **`run_simple()`** \u2014 From werkzeug, starts the dev server with reloader/debugger\n\nThe key insight: `prepare_import()` \u2192 `locate_app()` \u2192 `__import__()` \u2192 then either `find_best_app()` or `find_app_by_string()` to get the actual Flask instance.",
+ "ttft_ms": 2144,
+ "type": "result",
+ "duration_ms": 14594,
+ "uuid": "63e74327-6024-48ce-af39-0076e6e68e3b",
+ "ttft_stream_ms": 664,
+ "time_to_request_ms": 90,
+ "first_content_frame_ms": 664,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

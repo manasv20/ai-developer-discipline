@@ -1,0 +1,101 @@
+{
+ "duration_api_ms": 14044,
+ "stop_reason": "end_turn",
+ "session_id": "b0a81659-4651-44fc-bc13-676c7c93ee5a",
+ "total_cost_usd": 0.04229,
+ "usage": {
+  "input_tokens": 34,
+  "cache_creation_input_tokens": 14522,
+  "cache_read_input_tokens": 40920,
+  "output_tokens": 1824,
+  "output_tokens_details": {
+   "thinking_tokens": 1083
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 14522,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "not_available",
+  "iterations": [
+   {
+    "input_tokens": 8,
+    "output_tokens": 1416,
+    "cache_read_input_tokens": 11173,
+    "cache_creation_input_tokens": 13179,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 13179
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-4-5-20251001": {
+   "inputTokens": 34,
+   "outputTokens": 1824,
+   "cacheReadInputTokens": 40920,
+   "cacheCreationInputTokens": 14522,
+   "webSearchRequests": 0,
+   "costUSD": 0.04229,
+   "contextWindow": 200000,
+   "maxOutputTokens": 32000,
+   "thinkingTokens": 1083,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 14522,
+   "canonicalModel": "claude-haiku-4-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 4,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "Based on the Flask CLI code, here's the complete chain of functions involved when you run `flask run`, in order:\n\n1. **`main()`** (cli.py:1121) \u2014 Entry point\n2. **`FlaskGroup.main()`** \u2014 Inherited from click.Group, invokes the CLI dispatcher\n3. **`FlaskGroup.make_context()`** (cli.py:657) \u2014 Sets up the click context, creates ScriptInfo\n4. **`FlaskGroup.parse_args()`** (cli.py:678) \u2014 Parses command-line arguments\n5. **`run_command()`** (cli.py:934) \u2014 The `run` command handler\n6. **`ScriptInfo.load_app()`** (cli.py:333) \u2014 Loads the Flask application\n7. **`prepare_import()`** (cli.py:200) \u2014 Converts a file path to a module name\n8. **`locate_app()`** (cli.py:241) \u2014 Locates the app by module and name\n9. **`__import__()`** (builtin) \u2014 Imports the Python module\n10. **`find_best_app()`** (cli.py:41) *or* **`find_app_by_string()`** (cli.py:120) \u2014 Searches the imported module for a Flask instance\n    - `find_best_app()` looks for attributes named `app` or `application`, then searches for Flask instances, then looks for factory functions like `create_app` or `make_app` and calls them\n    - `find_app_by_string()` parses the app name as an expression and retrieves/calls it\n11. **`show_server_banner()`** (cli.py:766) \u2014 Prints debug mode and app import path info\n12. **`run_simple()`** (from werkzeug.serving, line 982) \u2014 Starts the development server\n\nThe key lookup sequence is: determine import path \u2192 prepare module name \u2192 import module \u2192 search for Flask instance \u2192 start server.",
+ "ttft_ms": 1701,
+ "type": "result",
+ "duration_ms": 14375,
+ "uuid": "93292cf5-22c5-4d33-902a-9a0a46b4915c",
+ "ttft_stream_ms": 552,
+ "time_to_request_ms": 89,
+ "first_content_frame_ms": 552,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

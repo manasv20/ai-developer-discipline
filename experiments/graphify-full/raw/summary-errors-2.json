@@ -1,0 +1,101 @@
+{
+ "duration_api_ms": 18774,
+ "stop_reason": "end_turn",
+ "session_id": "93e64dec-b24f-4b3d-8922-3c12c6dc24a6",
+ "total_cost_usd": 0.0359972,
+ "usage": {
+  "input_tokens": 42,
+  "cache_creation_input_tokens": 7131,
+  "cache_read_input_tokens": 84932,
+  "output_tokens": 2640,
+  "output_tokens_details": {
+   "thinking_tokens": 802
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 7131,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "not_available",
+  "iterations": [
+   {
+    "input_tokens": 8,
+    "output_tokens": 943,
+    "cache_read_input_tokens": 20308,
+    "cache_creation_input_tokens": 800,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 800
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-4-5-20251001": {
+   "inputTokens": 42,
+   "outputTokens": 2640,
+   "cacheReadInputTokens": 84932,
+   "cacheCreationInputTokens": 7131,
+   "webSearchRequests": 0,
+   "costUSD": 0.0359972,
+   "contextWindow": 200000,
+   "maxOutputTokens": 32000,
+   "thinkingTokens": 802,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 7131,
+   "canonicalModel": "claude-haiku-4-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 13,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "Based on the Flask source code, here's the complete chain of methods called when a view raises an exception:\n\n## HTTP Exceptions (normal path):\n\n1. **`wsgi_app()`** (src/flask/app.py:1627) \u2014 WSGI entry point, catches all exceptions\n2. **`full_dispatch_request()`** (src/flask/app.py:1023) \u2014 Wraps request dispatch\n3. **`dispatch_request()`** (src/flask/app.py:993) \u2014 Calls the view function (raises exception here)\n4. **`handle_user_exception()`** (src/flask/app.py:880) \u2014 Catches exception from view/preprocessor\n5. **`trap_http_exception()`** (src/flask/sansio/app.py:894) \u2014 Checks if exception should be \"trapped\" (debugged) vs. handled\n6. **`handle_http_exception()`** (src/flask/app.py:841) \u2014 Routes HTTP exceptions through handlers\n7. **`_find_error_handler()`** (src/flask/sansio/app.py:869) \u2014 Finds registered error handler for the exception\n8. **`finalize_request()`** (src/flask/app.py:1056) \u2014 Converts response value to actual Response\n\n## Unhandled Exceptions (escape from error handler or non-HTTP):\n\nIf `handle_user_exception()` raises an exception (e.g., error handler itself fails):\n\n1. **`handle_exception()`** (src/flask/app.py:916) \u2014 Catches exceptions that escape `full_dispatch_request()`\n2. **`log_exception()`** (src/flask/app.py:973) \u2014 Logs the exception\n3. **`_find_error_handler()`** \u2014 Looks for a registered 500 handler\n4. **`finalize_request()`** \u2014 Finalizes the 500 error response\n\nThe key bifurcation is in `handle_user_exception()`: HTTP exceptions flow through `handle_http_exception()`, while other exceptions attempt to find a handler directly, then re-raise if none is found (causing the outer `wsgi_app()` to catch it in `handle_exception()`).",
+ "ttft_ms": 2758,
+ "type": "result",
+ "duration_ms": 18912,
+ "uuid": "9d41ca14-ec87-4b39-815d-0d3ab9587cc5",
+ "ttft_stream_ms": 609,
+ "time_to_request_ms": 87,
+ "first_content_frame_ms": 609,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

@@ -1,0 +1,101 @@
+{
+ "duration_api_ms": 23788,
+ "stop_reason": "end_turn",
+ "session_id": "8665683f-47eb-434d-b505-c58d22e543c9",
+ "total_cost_usd": 0.051975999999999994,
+ "usage": {
+  "input_tokens": 58,
+  "cache_creation_input_tokens": 11403,
+  "cache_read_input_tokens": 130670,
+  "output_tokens": 3209,
+  "output_tokens_details": {
+   "thinking_tokens": 596
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11403,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "not_available",
+  "iterations": [
+   {
+    "input_tokens": 8,
+    "output_tokens": 1013,
+    "cache_read_input_tokens": 23248,
+    "cache_creation_input_tokens": 1050,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 1050
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-4-5-20251001": {
+   "inputTokens": 58,
+   "outputTokens": 3209,
+   "cacheReadInputTokens": 130670,
+   "cacheCreationInputTokens": 11403,
+   "webSearchRequests": 0,
+   "costUSD": 0.051975999999999994,
+   "contextWindow": 200000,
+   "maxOutputTokens": 32000,
+   "thinkingTokens": 596,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 11403,
+   "canonicalModel": "claude-haiku-4-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 17,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "Based on the Flask source code, here's the complete request lifecycle trace from **`wsgi_app()`** through **`dispatch_request()`** to the response:\n\n## Request Lifecycle - Method Call Order\n\n### 1. **Entry Point**\n- **`wsgi_app()`** (1627)\n  - Creates and pushes request context\n\n### 2. **Main Dispatch Flow**\n- **`full_dispatch_request()`** (1023)\n  - Sends **`request_started`** signal\n  - **`preprocess_request()`** (1409)\n    - Runs URL value preprocessors\n    - Runs **`before_request`** handlers via **`ensure_sync()`** (1108)\n  \n- If `preprocess_request()` returns `None`, continues to:\n  - **`dispatch_request()`** (993)\n    - **`raise_routing_exception()`** (566) \u2014 if routing failed\n    - **`make_default_options_response()`** (1092) \u2014 for OPTIONS requests\n    - **`ensure_sync()`** (1108) \u2014 wraps view function (handles async views via **`async_to_sync()`** at 1122)\n    - Calls the view function\n\n### 3. **Error Handling Path (if exception in preprocess/dispatch)**\n- **`handle_user_exception()`** (880)\n  - **`trap_http_exception()`** (sansio/app.py:894) \u2014 checks if HTTPException should be trapped\n  - **`handle_http_exception()`** (841) \u2014 if HTTPException\n    - **`_find_error_handler()`** (sansio/app.py:869) \u2014 finds registered error handler\n    - **`ensure_sync()`** (1108) \u2014 wraps error handler\n  - **`_find_error_handler()`** (sansio/app.py:869) \u2014 for non-HTTP exceptions\n  - **`ensure_sync()`** (1108) \u2014 wraps error handler\n\n### 4. **Second-level Error Handler (if error in first handler)**\n- **`handle_exception()`** (916)\n  - Sends **`got_request_exception`** signal\n  - **`log_exception()`** (973) \u2014 logs the error\n  - **`_find_error_handler()`** (sansio/app.py:869) \u2014 for 500/InternalServerError\n  - **`ensure_sync()`** (1108) \u2014 wraps error handler\n\n### 5. **Response Finalization (always called)**\n- **`finalize_request()`** (1056)\n  - **`make_response()`** (1267) \u2014 converts return value to Response object\n  - **`process_response()`** (1441)\n    - Calls **`after_request`** handlers via **`ensure_sync()`** (1108)\n    - **`_get_session()`** (ctx.py:381) \u2014 saves session\n  - Sends **`request_finished`** signal\n\n### 6. **Exit**\n- Returns response to WSGI server\n- **`ctx.pop()`** \u2014 pops request context (finally block in wsgi_app)\n\n**Key pattern**: Most view functions and handlers are wrapped with **`ensure_sync()`** to handle both sync and async callables.",
+ "ttft_ms": 2181,
+ "type": "result",
+ "duration_ms": 23936,
+ "uuid": "b26c372e-8c35-44bc-870d-df56f76c40b9",
+ "ttft_stream_ms": 588,
+ "time_to_request_ms": 78,
+ "first_content_frame_ms": 588,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

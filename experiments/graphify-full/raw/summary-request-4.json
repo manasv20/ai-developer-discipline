@@ -1,0 +1,101 @@
+{
+ "duration_api_ms": 19609,
+ "stop_reason": "end_turn",
+ "session_id": "a279cfa0-905b-4363-b66f-69386c9cd230",
+ "total_cost_usd": 0.0398437,
+ "usage": {
+  "input_tokens": 34,
+  "cache_creation_input_tokens": 9689,
+  "cache_read_input_tokens": 67617,
+  "output_tokens": 2734,
+  "output_tokens_details": {
+   "thinking_tokens": 1017
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 9689,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "not_available",
+  "iterations": [
+   {
+    "input_tokens": 8,
+    "output_tokens": 1503,
+    "cache_read_input_tokens": 21523,
+    "cache_creation_input_tokens": 2142,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 2142
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-4-5-20251001": {
+   "inputTokens": 34,
+   "outputTokens": 2734,
+   "cacheReadInputTokens": 67617,
+   "cacheCreationInputTokens": 9689,
+   "webSearchRequests": 0,
+   "costUSD": 0.0398437,
+   "contextWindow": 200000,
+   "maxOutputTokens": 32000,
+   "thinkingTokens": 1017,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 9689,
+   "canonicalModel": "claude-haiku-4-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 9,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "Based on the code analysis, here's the complete request lifecycle trace with every Flask method in order:\n\n## Happy Path (Normal Request)\n\n```\nwsgi_app()\n\u251c\u2500\u2500 request_context()\n\u251c\u2500\u2500 ctx.push()\n\u2514\u2500\u2500 full_dispatch_request(ctx)\n    \u251c\u2500\u2500 request_started.send()\n    \u251c\u2500\u2500 preprocess_request(ctx)\n    \u2502   \u251c\u2500\u2500 ensure_sync(url_value_preprocessors)\n    \u2502   \u2514\u2500\u2500 ensure_sync(before_request_funcs)\n    \u2514\u2500\u2500 dispatch_request(ctx)\n        \u251c\u2500\u2500 raise_routing_exception()  [if routing error]\n        \u251c\u2500\u2500 make_default_options_response()  [if OPTIONS]\n        \u2514\u2500\u2500 ensure_sync(view_function)\n    \n    \u251c\u2500\u2500 finalize_request(ctx, rv)\n    \u2502   \u251c\u2500\u2500 make_response(rv)\n    \u2502   \u2502   \u2514\u2500\u2500 [converts return value to Response]\n    \u2502   \u251c\u2500\u2500 process_response(ctx, response)\n    \u2502   \u2502   \u251c\u2500\u2500 ensure_sync(after_request_funcs)\n    \u2502   \u2502   \u2514\u2500\u2500 session_interface.save_session()\n    \u2502   \u2514\u2500\u2500 request_finished.send()\n    \n\u2514\u2500\u2500 [back in wsgi_app]\n    \u251c\u2500\u2500 response(environ, start_response)\n    \u2514\u2500\u2500 ctx.pop(error=None)\n```\n\n## Error Path (Exception During Request)\n\n```\nwsgi_app()\n\u2514\u2500\u2500 Exception raised during full_dispatch_request() or dispatch\n    \u2514\u2500\u2500 handle_exception(ctx, exception)\n        \u251c\u2500\u2500 got_request_exception.send()\n        \u251c\u2500\u2500 log_exception(ctx, exc_info)\n        \u251c\u2500\u2500 _find_error_handler()\n        \u2514\u2500\u2500 finalize_request(ctx, server_error, from_error_handler=True)\n            \u2514\u2500\u2500 [same as happy path]\n        \nOR during view dispatch:\n    \u2514\u2500\u2500 full_dispatch_request catches Exception\n        \u2514\u2500\u2500 handle_user_exception(ctx, exception)\n            \u251c\u2500\u2500 handle_http_exception(ctx, e)  [if HTTPException]\n            \u2502   \u2514\u2500\u2500 _find_error_handler()\n            \u2502   \u2514\u2500\u2500 ensure_sync(handler)()\n            \u2514\u2500\u2500 finalize_request(ctx, rv)\n                \u2514\u2500\u2500 [same as happy path]\n```\n\n## Complete Method Order for Normal Request\n\n1. **wsgi_app()**\n2. request_context()\n3. ctx.push()\n4. **full_dispatch_request()**\n5. request_started.send()\n6. **preprocess_request()**\n7. ensure_sync()\n8. **dispatch_request()**\n9. raise_routing_exception() or make_default_options_response()\n10. view function (via ensure_sync())\n11. **finalize_request()**\n12. **make_response()**\n13. **process_response()**\n14. ensure_sync(after_request_funcs)\n15. session_interface.save_session()\n16. request_finished.send()\n17. response(environ, start_response) - WSGI response callable\n18. ctx.pop()\n\n**Key observation:** The exception handling chain allows both `full_dispatch_request()` and `wsgi_app()` to catch exceptions. User exceptions during view execution trigger `handle_user_exception()`, while unhandled exceptions trigger `handle_exception()`, but both ultimately call `finalize_request()` to ensure proper response formatting and cleanup.",
+ "ttft_ms": 2590,
+ "type": "result",
+ "duration_ms": 19737,
+ "uuid": "4bad6ad9-e562-43f4-95dd-cc461434241f",
+ "ttft_stream_ms": 588,
+ "time_to_request_ms": 112,
+ "first_content_frame_ms": 588,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

@@ -48,6 +48,9 @@ class GraphAnalyzer:
         self.in_degree: Dict[str, int] = defaultdict(int)
         self.out_degree: Dict[str, int] = defaultdict(int)
         self.adjacency: Dict[str, Set[str]] = defaultdict(set)
+        self.calls: Dict[str, Set[str]] = defaultdict(set)
+        self.callers: Dict[str, Set[str]] = defaultdict(set)
+        self.paths: Dict[str, List[str]] = {}
         self.clusters: Dict[str, List[str]] = {}
         self.god_nodes: Dict[str, Tuple[str, int, float]] = {}  # {id: (class, degree, betweenness)}
         self.dynamic_patterns: Dict[str, List[Dict]] = {
@@ -83,7 +86,7 @@ class GraphAnalyzer:
                 id=node_data.get("id", ""),
                 label=node_data.get("label", ""),
                 file=node_data.get("source_file", node_data.get("file", "")),
-                line=0,  # graphify uses source_location like "L1"
+                line=int(str(node_data.get("source_location") or "L0").lstrip("L") or 0),
                 node_type=node_data.get("file_type", node_data.get("type", "unknown"))
             )
             self.nodes[node.id] = node
@@ -96,89 +99,57 @@ class GraphAnalyzer:
             edge = Edge(
                 source=source,
                 target=target,
-                edge_type=edge_data.get("type", "call"),
+                edge_type=edge_data.get("relation", edge_data.get("type", "calls")),
                 line=edge_data.get("line", 0)
             )
             self.edges.append(edge)
             self.in_degree[edge.target] += 1
             self.out_degree[edge.source] += 1
             self.adjacency[edge.source].add(edge.target)
+            if edge.edge_type in ("calls", "indirect_call") and edge.source in self.nodes and edge.target in self.nodes:
+                self.calls[edge.source].add(edge.target)
+                self.callers[edge.target].add(edge.source)
 
         self.log(f"  ✓ {len(self.nodes)} nodes loaded")
         self.log(f"  ✓ {len(self.edges)} edges loaded")
         return True
 
     def calculate_betweenness(self) -> Dict[str, float]:
-        """Simplified betweenness centrality: count shortest paths through each node."""
-        betweenness = defaultdict(float)
-
-        # For each pair of nodes, find shortest paths
+        """Brandes' algorithm over call edges, normalized to [0, 1]."""
+        score = defaultdict(float)
         for source in self.nodes:
-            distances = self._bfs_distances(source)
-            for target in self.nodes:
-                if source == target or distances.get(target) is None:
-                    continue
-                # Count paths through each node
-                for node in self.nodes:
-                    if node == source or node == target:
-                        continue
-                    # Check if this node is on a shortest path
-                    dist_to_target = self._bfs_distance(node, target)
-                    if (distances.get(node) is not None and dist_to_target is not None and
-                        distances[node] + dist_to_target == distances[target]):
-                        betweenness[node] += 1
-
-        # Normalize
-        if len(self.nodes) > 0:
-            max_paths = len(self.nodes) * (len(self.nodes) - 1)
-            for node in betweenness:
-                betweenness[node] = betweenness[node] / max_paths if max_paths > 0 else 0
-
-        return betweenness
-
-    def _bfs_distances(self, source: str) -> Dict[str, int]:
-        """BFS to compute distances from source to all nodes."""
-        distances = {source: 0}
-        queue = deque([source])
-
-        while queue:
-            node = queue.popleft()
-            for neighbor in self.adjacency.get(node, []):
-                if neighbor not in distances:
-                    distances[neighbor] = distances[node] + 1
-                    queue.append(neighbor)
-
-        return distances
-
-    def _bfs_distance(self, source: str, target: str) -> Optional[int]:
-        """BFS to find distance between two nodes."""
-        distances = self._bfs_distances(source)
-        return distances.get(target)
+            order, preds, paths, dist = [], defaultdict(list), defaultdict(int), {source: 0}
+            paths[source] = 1
+            queue = deque([source])
+            while queue:
+                v = queue.popleft()
+                order.append(v)
+                for w in self.calls.get(v, ()):
+                    if w not in dist:
+                        dist[w] = dist[v] + 1
+                        queue.append(w)
+                    if dist[w] == dist[v] + 1:
+                        paths[w] += paths[v]
+                        preds[w].append(v)
+            carry = defaultdict(float)
+            for w in reversed(order):
+                for v in preds[w]:
+                    carry[v] += paths[v] / paths[w] * (1 + carry[w])
+                if w != source:
+                    score[w] += carry[w]
+        pairs = (len(self.nodes) - 1) * (len(self.nodes) - 2)
+        return {k: v / pairs for k, v in score.items()} if pairs > 0 else {}
 
     def identify_god_nodes(self):
-        """Identify high-impact nodes based on degree and betweenness."""
+        """Rank functions by how many call paths run through them, then by call degree."""
         self.log("📈 Identifying god nodes...")
-        betweenness = self.calculate_betweenness()
-
-        for node_id, node in self.nodes.items():
-            degree = self.in_degree[node_id] + self.out_degree[node_id]
-            between = betweenness.get(node_id, 0)
-
-            # Classify
-            if degree > 10 and between > 0.3:
-                classification = "CRITICAL"
-            elif degree > 5 and between > 0.1:
-                classification = "IMPORTANT"
-            else:
-                classification = "TRIVIAL"
-
-            if classification != "TRIVIAL":
-                self.god_nodes[node_id] = (classification, degree, between)
-
-        critical = sum(1 for _, (c, _, _) in self.god_nodes.items() if c == "CRITICAL")
-        important = sum(1 for _, (c, _, _) in self.god_nodes.items() if c == "IMPORTANT")
-        self.log(f"  CRITICAL: {critical} nodes (degree > 10)")
-        self.log(f"  IMPORTANT: {important} nodes (degree > 5)")
+        between = self.calculate_betweenness()
+        degree = {n: len(self.calls.get(n, ())) + len(self.callers.get(n, ())) for n in self.nodes}
+        ranked = sorted((n for n in self.nodes if degree[n] > 2),
+                        key=lambda n: (-between.get(n, 0), -degree[n], n))
+        for i, node_id in enumerate(ranked[:25]):
+            self.god_nodes[node_id] = ("CRITICAL" if i < 10 else "IMPORTANT", degree[node_id], between.get(node_id, 0))
+        self.log(f"  ✓ {len(self.god_nodes)} key nodes ranked")
 
     def detect_clusters(self):
         """Detect clusters using file-based grouping and connectivity analysis."""
@@ -207,32 +178,27 @@ class GraphAnalyzer:
         self.log(f"  ✓ {len(self.clusters)} clusters detected")
 
     def trace_execution_paths(self) -> Dict[str, List[str]]:
-        """Trace execution paths from entry points."""
+        """Call tree (depth 3) under each key node that calls something."""
         self.log("⚡ Tracing execution paths...")
+        self.paths = {}
+        for root in [n for n in self.god_nodes if self.calls.get(n)][:12]:
+            lines, seen = [], {root}
 
-        paths = {}
-        # Find entry points (functions with no callers or low in-degree)
-        for node_id, node in self.nodes.items():
-            if self.in_degree[node_id] <= 1 and node.node_type == "function":
-                reachable = self._dfs_reachable(node_id)
-                if reachable:
-                    paths[node_id] = list(reachable)
+            def walk(node_id, depth):
+                for child in sorted(self.calls.get(node_id, ()), key=lambda c: self.nodes[c].line):
+                    lines.append("  " * depth + f"- {self.describe(child)}")
+                    if depth < 2 and child not in seen:
+                        seen.add(child)
+                        walk(child, depth + 1)
 
-        self.log(f"  ✓ {len(paths)} execution paths traced")
-        return paths
+            walk(root, 0)
+            self.paths[root] = lines[:20]
+        self.log(f"  ✓ {len(self.paths)} execution paths traced")
+        return self.paths
 
-    def _dfs_reachable(self, source: str, visited: Optional[Set[str]] = None, depth: int = 0) -> Set[str]:
-        """DFS to find all reachable nodes from source."""
-        if visited is None:
-            visited = set()
-        if depth > 10 or source in visited:  # Limit depth to avoid infinite loops
-            return visited
-
-        visited.add(source)
-        for neighbor in self.adjacency.get(source, []):
-            self._dfs_reachable(neighbor, visited, depth + 1)
-
-        return visited
+    def describe(self, node_id: str) -> str:
+        node = self.nodes[node_id]
+        return f"`{node.label}` ({node.file}:{node.line})"
 
     def detect_dynamic_patterns(self):
         """Detect dispatchers, middleware chains, conditional imports."""
@@ -270,27 +236,18 @@ class GraphAnalyzer:
         output.append("")
 
         critical = [(k, v) for k, v in self.god_nodes.items() if v[0] == "CRITICAL"]
-        important = [(k, v) for k, v in self.god_nodes.items() if v[0] == "IMPORTANT"]
+        output.append("| Node | Location | Callers | Calls |")
+        output.append("|---|---|---|---|")
+        for node_id in self.god_nodes:
+            node = self.nodes[node_id]
+            output.append(f"| {node.label} | {node.file}:{node.line} | {len(self.callers.get(node_id, ()))} | {len(self.calls.get(node_id, ()))} |")
+        output.append("")
 
-        if critical:
-            output.append("### CRITICAL")
-            output.append("| Node | File | Degree | Impact |")
-            output.append("|---|---|---|---|")
-            for node_id, (_, degree, _) in sorted(critical, key=lambda x: -x[1][1])[:10]:
-                node = self.nodes[node_id]
-                callers = self.in_degree[node_id]
-                output.append(f"| {node.label} | {node.file} | {degree} | Called by {callers} locations |")
-            output.append("")
-
-        if important:
-            output.append("### IMPORTANT")
-            output.append("| Node | Degree | Callers |")
-            output.append("|---|---|---|")
-            for node_id, (_, degree, _) in sorted(important, key=lambda x: -x[1][1])[:10]:
-                node = self.nodes[node_id]
-                callers = self.in_degree[node_id]
-                output.append(f"| {node.label} | {degree} | {callers} |")
-            output.append("")
+        output.append("## Execution Paths")
+        for root, lines in self.paths.items():
+            output.append(f"### {self.describe(root)}")
+            output.extend(lines)
+        output.append("")
 
         # Clusters section
         output.append("## Clusters Identified")
@@ -317,6 +274,7 @@ class GraphAnalyzer:
         output.append("- These clusters may have hidden dependencies: Check for dynamic imports")
         output.append("")
 
+        self.claude_dir.mkdir(parents=True, exist_ok=True)
         summary_file = self.claude_dir / "GRAPH_SUMMARY.md"
         summary_file.write_text("\n".join(output))
         self.log(f"  ✓ {summary_file}")

@@ -1,0 +1,101 @@
+{
+ "duration_api_ms": 36374,
+ "stop_reason": "end_turn",
+ "session_id": "92eb7046-eb91-4201-9f73-b1db397e3017",
+ "total_cost_usd": 0.09349510000000003,
+ "usage": {
+  "input_tokens": 66,
+  "cache_creation_input_tokens": 26043,
+  "cache_read_input_tokens": 179781,
+  "output_tokens": 4673,
+  "output_tokens_details": {
+   "thinking_tokens": 3244
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 26043,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "not_available",
+  "iterations": [
+   {
+    "input_tokens": 8,
+    "output_tokens": 2967,
+    "cache_read_input_tokens": 35424,
+    "cache_creation_input_tokens": 457,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 457
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-4-5-20251001": {
+   "inputTokens": 66,
+   "outputTokens": 4673,
+   "cacheReadInputTokens": 179781,
+   "cacheCreationInputTokens": 26043,
+   "webSearchRequests": 0,
+   "costUSD": 0.09349510000000003,
+   "contextWindow": 200000,
+   "maxOutputTokens": 32000,
+   "thinkingTokens": 3244,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 26043,
+   "canonicalModel": "claude-haiku-4-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 8,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "Based on the Flask source code, here's the complete method call chain for exception handling:\n\n## HTTP Exceptions (e.g., `HTTPException`, `NotFound`, `BadRequest`):\n\n**When exception is raised in view:**\n1. `full_dispatch_request()` \u2014 outer try-except catches it\n2. `handle_user_exception()` \u2014 routes to HTTP handler\n3. `handle_http_exception()` \u2014 handles HTTP exceptions specifically\n4. `_find_error_handler()` \u2014 searches for registered error handler (if one exists, it's invoked here)\n5. `finalize_request()` \u2014 converts return value to response\n6. `make_response()` \u2014 converts exception/return value to Response object\n7. `process_response()` \u2014 calls after_request handlers\n8. Response returned from `full_dispatch_request()`\n9. `ctx.pop()` \u2192 `do_teardown_request()` \u2192 `do_teardown_appcontext()` \u2014 cleanup\n\n## Unhandled Exceptions (all other exceptions with no registered handler):\n\n**When exception is raised in view:**\n1. `full_dispatch_request()` \u2014 outer try-except catches it\n2. `handle_user_exception()` \u2014 tries to find handler, re-raises if not found\n3. Exception propagates back to `wsgi_app()` \u2014 inner try-except catches it\n4. `handle_exception()` \u2014 called for unhandled exceptions\n5. `got_request_exception.send()` \u2014 signal sent\n6. `log_exception()` \u2014 logs the error (unless PROPAGATE_EXCEPTIONS=True)\n7. `_find_error_handler()` \u2014 searches for 500/InternalServerError handler\n8. `finalize_request(..., from_error_handler=True)` \u2014 finalizes error response\n9. `make_response()` \u2014 converts to Response\n10. `process_response()` \u2014 calls after_request handlers\n11. Response returned from `wsgi_app()`\n12. `ctx.pop(error)` \u2192 `do_teardown_request(exc)` \u2192 `do_teardown_appcontext(exc)` \u2014 cleanup with error\n\nThe key difference: HTTP exceptions go through `handle_http_exception()`, while unhandled exceptions that bypass `handle_user_exception()` go through `handle_exception()`.",
+ "ttft_ms": 2603,
+ "type": "result",
+ "duration_ms": 36721,
+ "uuid": "ee107395-0a6d-4620-b12c-36f529f97d67",
+ "ttft_stream_ms": 653,
+ "time_to_request_ms": 116,
+ "first_content_frame_ms": 653,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

@@ -1,0 +1,101 @@
+{
+ "duration_api_ms": 22145,
+ "stop_reason": "end_turn",
+ "session_id": "6d3a6a1c-d67c-4d4c-afa9-e9fc7cc60986",
+ "total_cost_usd": 0.06249919999999999,
+ "usage": {
+  "input_tokens": 58,
+  "cache_creation_input_tokens": 17719,
+  "cache_read_input_tokens": 116282,
+  "output_tokens": 3075,
+  "output_tokens_details": {
+   "thinking_tokens": 659
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 17719,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "not_available",
+  "iterations": [
+   {
+    "input_tokens": 8,
+    "output_tokens": 945,
+    "cache_read_input_tokens": 21925,
+    "cache_creation_input_tokens": 547,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 547
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-4-5-20251001": {
+   "inputTokens": 58,
+   "outputTokens": 3075,
+   "cacheReadInputTokens": 116282,
+   "cacheCreationInputTokens": 17719,
+   "webSearchRequests": 0,
+   "costUSD": 0.06249919999999999,
+   "contextWindow": 200000,
+   "maxOutputTokens": 32000,
+   "thinkingTokens": 659,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 17719,
+   "canonicalModel": "claude-haiku-4-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 16,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "Based on the Flask codebase, here's the complete exception handling pipeline in order:\n\n## HTTP Exceptions (from view)\n\n1. **`wsgi_app()`** (src/flask/app.py:1627) \u2014 WSGI entry point\n2. **`full_dispatch_request()`** (src/flask/app.py:1023) \u2014 calls preprocess and dispatch\n3. **`preprocess_request()`** (src/flask/app.py:1409) \u2014 runs before_request handlers (can raise)\n4. **`dispatch_request()`** (src/flask/app.py:993) \u2014 calls the view function (can raise HTTPException)\n5. **`handle_user_exception()`** (src/flask/app.py:880) \u2014 catches exception from steps 3-4\n6. **`trap_http_exception()`** (src/flask/sansio/app.py:894) \u2014 checks if exception should be re-raised\n7. **`handle_http_exception()`** (src/flask/app.py:841) \u2014 handles HTTPException specifically\n8. **`_find_error_handler()`** (src/flask/sansio/app.py:869) \u2014 locates registered error handler\n9. **`ensure_sync()`** (src/flask/app.py:1108) \u2014 wraps async handler if needed\n10. **`finalize_request()`** (src/flask/app.py:1056) \u2014 converts return value to response & runs after_request\n\n## Unhandled Exceptions (from view or error handler)\n\n1. **`wsgi_app()`** \u2014 catches exception that escaped `full_dispatch_request()`\n2. **`handle_exception()`** (src/flask/app.py:916) \u2014 handles unhandled exception\n3. **`got_request_exception.send()`** \u2014 sends signal (implicit in handle_exception)\n4. **`log_exception()`** (src/flask/app.py:973) \u2014 logs if not in debug/test mode\n5. **`_find_error_handler()`** \u2014 looks for 500 error handler\n6. **`ensure_sync()`** \u2014 wraps 500 error handler if needed\n7. **`finalize_request()`** \u2014 with `from_error_handler=True` flag\n8. **`make_response()`** (src/flask/app.py:1267) \u2014 converts to response object\n9. **`process_response()`** (src/flask/app.py:1441) \u2014 runs after_request handlers\n10. **`ctx.pop()`** \u2014 teardown (always runs even on error, in finally block)\n\n**Key distinction:** HTTP exceptions go through `handle_user_exception()` \u2192 `handle_http_exception()`, while unhandled exceptions go directly to `handle_exception()` after escaping `full_dispatch_request()`.",
+ "ttft_ms": 1955,
+ "type": "result",
+ "duration_ms": 22292,
+ "uuid": "01dde612-ad86-47b8-ade2-d3ecf1d4b316",
+ "ttft_stream_ms": 687,
+ "time_to_request_ms": 109,
+ "first_content_frame_ms": 687,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

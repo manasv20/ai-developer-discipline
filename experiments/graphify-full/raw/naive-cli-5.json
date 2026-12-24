@@ -1,0 +1,101 @@
+{
+ "duration_api_ms": 12034,
+ "stop_reason": "end_turn",
+ "session_id": "cfc026a5-b10b-4bf6-a0b9-00d08e8eb9b5",
+ "total_cost_usd": 0.0391254,
+ "usage": {
+  "input_tokens": 26,
+  "cache_creation_input_tokens": 14373,
+  "cache_read_input_tokens": 30684,
+  "output_tokens": 1457,
+  "output_tokens_details": {
+   "thinking_tokens": 703
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 14373,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "not_available",
+  "iterations": [
+   {
+    "input_tokens": 8,
+    "output_tokens": 1108,
+    "cache_read_input_tokens": 11024,
+    "cache_creation_input_tokens": 13179,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 13179
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-4-5-20251001": {
+   "inputTokens": 26,
+   "outputTokens": 1457,
+   "cacheReadInputTokens": 30684,
+   "cacheCreationInputTokens": 14373,
+   "webSearchRequests": 0,
+   "costUSD": 0.0391254,
+   "contextWindow": 200000,
+   "maxOutputTokens": 32000,
+   "thinkingTokens": 703,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 14373,
+   "canonicalModel": "claude-haiku-4-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 3,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "Based on the Flask codebase, here's the complete function call chain for `flask run`:\n\n**The execution order:**\n\n1. **`main()`** (cli.py:1121) \u2014 Entry point when `flask run` is executed\n2. **`FlaskGroup.main()`** \u2014 Click's Group.main() dispatcher (inherited)\n3. **`FlaskGroup.make_context()`** (cli.py:657) \u2014 Creates a `ScriptInfo` object to hold app info\n4. **`FlaskGroup.parse_args()`** (cli.py:678) \u2014 Parses CLI arguments\n5. **`run_command()`** (cli.py:934) \u2014 The actual `run` command handler with `@pass_script_info` decorator\n6. **`ScriptInfo.load_app()`** (cli.py:333) \u2014 Loads the Flask application (cached after first call)\n7. **`prepare_import()`** (cli.py:200) \u2014 Converts a file path to a module name and updates `sys.path`\n8. **`locate_app()`** (cli.py:241) \u2014 Locates the app module by name\n9. **`__import__()`** \u2014 Python built-in that imports the module into `sys.modules`\n10. **`find_best_app()`** (cli.py:41) **OR** **`find_app_by_string()`** (cli.py:120) \u2014 Finds the Flask app instance in the module by looking for common names (`app`, `application`) or factory functions (`create_app`, `make_app`), or by parsing an explicit name\n11. **`show_server_banner()`** (cli.py:766) \u2014 Prints startup debug information\n12. **`run_simple()`** (from werkzeug) \u2014 Starts the development server with the app\n\n**Key conditional flows:**\n- If `FLASK_APP` env var or `--app` option is set, `prepare_import()` + `locate_app()` are called\n- Otherwise, it tries `wsgi.py` then `app.py` automatically\n- If the app name has parentheses like `create_app()`, `find_app_by_string()` parses and calls it\n- If not, `find_best_app()` auto-discovers common factory function names",
+ "ttft_ms": 1327,
+ "type": "result",
+ "duration_ms": 12335,
+ "uuid": "abb056f1-f370-4013-89cc-1519f8920d71",
+ "ttft_stream_ms": 593,
+ "time_to_request_ms": 116,
+ "first_content_frame_ms": 593,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

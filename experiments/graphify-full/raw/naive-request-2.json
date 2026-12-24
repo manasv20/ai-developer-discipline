@@ -1,0 +1,101 @@
+{
+ "duration_api_ms": 32852,
+ "stop_reason": "end_turn",
+ "session_id": "ae1f23ba-8ac1-4f63-880c-df6245b3b498",
+ "total_cost_usd": 0.0729967,
+ "usage": {
+  "input_tokens": 90,
+  "cache_creation_input_tokens": 16270,
+  "cache_read_input_tokens": 191417,
+  "output_tokens": 4245,
+  "output_tokens_details": {
+   "thinking_tokens": 918
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 16270,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "not_available",
+  "iterations": [
+   {
+    "input_tokens": 8,
+    "output_tokens": 1720,
+    "cache_read_input_tokens": 25582,
+    "cache_creation_input_tokens": 525,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 525
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-4-5-20251001": {
+   "inputTokens": 90,
+   "outputTokens": 4245,
+   "cacheReadInputTokens": 191417,
+   "cacheCreationInputTokens": 16270,
+   "webSearchRequests": 0,
+   "costUSD": 0.0729967,
+   "contextWindow": 200000,
+   "maxOutputTokens": 32000,
+   "thinkingTokens": 918,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 16270,
+   "canonicalModel": "claude-haiku-4-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 19,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "Based on the Flask codebase, here's the complete request lifecycle trace with every Flask method in order:\n\n## Request Lifecycle: `wsgi_app()` \u2192 `dispatch_request()` \u2192 Response\n\n1. **`Flask.__call__(environ, start_response)`**\n   - Calls `self.wsgi_app()`\n\n2. **`Flask.wsgi_app(environ, start_response)`** \u2190 Entry point\n   - `self.request_context(environ)` \u2192 Creates AppContext from WSGI environ\n   - `ctx.push()` \u2192 Pushes request context (makes request, session, g, current_app available)\n   - **Try block:**\n     - `self.full_dispatch_request(ctx)` \u2192 Main dispatch orchestrator\n\n3. **`Flask.full_dispatch_request(ctx)`**\n   - `request_started.send()` \u2192 Signal: request started\n   - `self.preprocess_request(ctx)` \u2192 Runs URL value preprocessors and before_request handlers\n     - Calls registered `url_value_preprocessors` \n     - Calls registered `before_request_funcs` (can short-circuit with early return)\n   - If preprocessor returns None:\n     - `self.dispatch_request(ctx)` \u2192 Route to view\n\n4. **`Flask.dispatch_request(ctx)`**\n   - Checks `request.routing_exception`\n   - `self.raise_routing_exception(request)` \u2192 If routing failed (404, 405, etc.)\n   - Checks for `OPTIONS` request \u2192 `self.make_default_options_response(ctx)`\n   - Retrieves `rule.endpoint` and `request.view_args`\n   - `self.ensure_sync(view_function)` \u2192 Wraps async views if needed\n   - **Calls the view function** with `**view_args` \u2192 Returns response value\n\n5. **Exception handling (if view raises):**\n   - `self.handle_user_exception(ctx, e)` \u2192 Routes to appropriate handler\n     - `self.trap_http_exception(e)` \u2192 Check if exception should be trapped\n     - `self.handle_http_exception(ctx, e)` \u2192 For HTTPException subclasses\n       - `self._find_error_handler(e, blueprints)` \u2192 Find registered error handler\n       - Calls registered error handler if found\n     - `self._find_error_handler(e, blueprints)` \u2192 For user exceptions\n     - Calls registered exception handler if found, else re-raises\n\n6. **`Flask.finalize_request(ctx, rv, from_error_handler=False)`** \u2192 Converts response value and applies postprocessing\n   - `self.make_response(rv)` \u2192 Converts return value to Response object\n     - Unpacks tuple returns `(body, status, headers)`\n     - Converts strings, bytes, dicts, lists to Response\n     - Handles WSGI callables\n     - Sets status code and headers\n   - `self.process_response(ctx, response)` \u2192 Runs after_request handlers\n     - Calls registered `_after_request_functions`\n     - Calls registered `after_request_funcs` (in reverse order)\n     - `session_interface.save_session()` \u2192 Persists session data\n   - `request_finished.send()` \u2192 Signal: request finished\n   - **Returns Response object**\n\n7. **If exception in full_dispatch_request:**\n   - `self.handle_exception(ctx, e)` \u2192 Handles unhandled exceptions\n     - `got_request_exception.send()` \u2192 Signal: request exception occurred\n     - `self.log_exception(ctx, exc_info)` \u2192 Logs the error\n     - Creates `InternalServerError` (500)\n     - `self.handle_http_exception()` or error handler\n     - `self.finalize_request(ctx, server_error, from_error_handler=True)` \u2192 Finalizes error response\n\n8. **Finally block (always executes):**\n   - `ctx.pop(error)` \u2192 Pops context, calls teardown handlers\n     - `self.do_teardown_request(ctx, exc)` \u2192 Called by AppContext.pop()\n       - Calls registered `teardown_request_funcs`\n       - `request_tearing_down.send()` \u2192 Signal: request teardown\n     - `self.do_teardown_appcontext(exc)` \u2192 If app context closing\n       - `appcontext_tearing_down.send()` \u2192 Signal: app context teardown\n\n9. **WSGI Response:**\n   - `response(environ, start_response)` \u2192 Calls Response as WSGI app\n   - Returns response iterator to WSGI server\n\n**Summary in order:** `wsgi_app()` \u2192 `request_context()` \u2192 `ctx.push()` \u2192 `full_dispatch_request()` \u2192 `preprocess_request()` \u2192 `dispatch_request()` \u2192 view function \u2192 `finalize_request()` \u2192 `make_response()` \u2192 `process_response()` \u2192 `ctx.pop()` \u2192 response to WSGI",
+ "ttft_ms": 1245,
+ "type": "result",
+ "duration_ms": 33072,
+ "uuid": "bdb56742-7aa3-40d6-9938-f25a54c72a1a",
+ "ttft_stream_ms": 531,
+ "time_to_request_ms": 86,
+ "first_content_frame_ms": 531,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

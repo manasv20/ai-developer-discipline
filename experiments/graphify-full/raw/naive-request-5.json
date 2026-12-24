@@ -1,0 +1,101 @@
+{
+ "duration_api_ms": 21642,
+ "stop_reason": "end_turn",
+ "session_id": "aa14db0f-233a-4123-b2c3-4030be9be1ef",
+ "total_cost_usd": 0.08343319999999999,
+ "usage": {
+  "input_tokens": 42,
+  "cache_creation_input_tokens": 29881,
+  "cache_read_input_tokens": 99142,
+  "output_tokens": 2743,
+  "output_tokens_details": {
+   "thinking_tokens": 1481
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 29881,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "not_available",
+  "iterations": [
+   {
+    "input_tokens": 8,
+    "output_tokens": 1578,
+    "cache_read_input_tokens": 35644,
+    "cache_creation_input_tokens": 4074,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 4074
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-4-5-20251001": {
+   "inputTokens": 42,
+   "outputTokens": 2743,
+   "cacheReadInputTokens": 99142,
+   "cacheCreationInputTokens": 29881,
+   "webSearchRequests": 0,
+   "costUSD": 0.08343319999999999,
+   "contextWindow": 200000,
+   "maxOutputTokens": 32000,
+   "thinkingTokens": 1481,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 29881,
+   "canonicalModel": "claude-haiku-4-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 5,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "Based on my analysis of the Flask source code, here's the complete request lifecycle from `app.wsgi_app()` through to the response:\n\n## Request Lifecycle - Complete Method Order\n\n### 1. **Entry Point**\n- `wsgi_app(environ, start_response)` - WSGI entry point\n\n### 2. **Context Creation & Initialization**\n- `request_context(environ)` \u2192 creates `AppContext`\n- `AppContext.from_environ(app, environ)` \u2192 creates request object\n- `ctx.push()` \u2192 activates context\n  - `_cv_app.set(self)` \u2192 sets context variable\n  - `appcontext_pushed.send()` \u2192 signal\n  - `_get_session()` \u2192 opens session\n  - `match_request()` \u2192 performs routing\n\n### 3. **Request Dispatch** via `full_dispatch_request(ctx)`\n- `request_started.send()` \u2192 signal\n- `preprocess_request(ctx)` \u2192 calls before_request handlers\n  - For each blueprint: runs `url_value_preprocessors`\n  - For each blueprint: runs `before_request_funcs`\n- `dispatch_request(ctx)` \u2192 routes to view\n  - `raise_routing_exception()` \u2192 handles routing errors (if any)\n  - `make_default_options_response(ctx)` \u2192 for OPTIONS requests\n  - `ensure_sync(view_function)` \u2192 wraps async functions if needed\n  - **View function called** with matched arguments\n\n### 4. **Response Finalization** via `finalize_request(ctx, rv)`\n- `make_response(rv)` \u2192 converts return value to Response object\n- `process_response(ctx, response)` \u2192 post-processes response\n  - For each blueprint: runs `after_request_funcs` (reversed)\n  - `session_interface.save_session()` \u2192 saves session\n- `request_finished.send()` \u2192 signal\n- Returns Response object\n\n### 5. **WSGI Response**\n- `response(environ, start_response)` \u2192 calls Response as WSGI app\n\n### 6. **Cleanup** via `ctx.pop(error)`\n- `do_teardown_request(ctx, exc)` \u2192 calls teardown_request handlers\n  - For each blueprint: runs `teardown_request_funcs` (reversed)\n  - `request_tearing_down.send()` \u2192 signal\n- `request.close()` \u2192 closes request\n- `do_teardown_appcontext(ctx, exc)` \u2192 calls teardown_appcontext handlers\n  - For each registered func: runs `teardown_appcontext_funcs` (reversed)\n  - `appcontext_tearing_down.send()` \u2192 signal\n- `_cv_app.reset()` \u2192 deactivates context\n- `appcontext_popped.send()` \u2192 signal\n\n### Exception Handling Path (if view raises exception):\n- `handle_user_exception(ctx, e)` \u2192 user code exception\n  - `handle_http_exception(ctx, e)` \u2192 HTTP exceptions\n  - `handle_exception(ctx, e)` \u2192 unhandled exceptions\n    - `got_request_exception.send()` \u2192 signal\n    - `log_exception(ctx, exc_info)` \u2192 logs error\n    - Calls error handler if registered\n- Then continues to `finalize_request()` with error response\n\n**All cleanup via `ctx.pop()` runs regardless of success or error.**",
+ "ttft_ms": 1297,
+ "type": "result",
+ "duration_ms": 21965,
+ "uuid": "d751b77a-3373-4cb8-a27c-3e7c4fe8650b",
+ "ttft_stream_ms": 668,
+ "time_to_request_ms": 114,
+ "first_content_frame_ms": 668,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

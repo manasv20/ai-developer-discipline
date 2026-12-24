@@ -1,0 +1,101 @@
+{
+ "duration_api_ms": 55842,
+ "stop_reason": "end_turn",
+ "session_id": "cf77b065-a7d8-45e9-a4c9-35c4670823ed",
+ "total_cost_usd": 0.11173679999999997,
+ "usage": {
+  "input_tokens": 178,
+  "cache_creation_input_tokens": 17507,
+  "cache_read_input_tokens": 401948,
+  "output_tokens": 7270,
+  "output_tokens_details": {
+   "thinking_tokens": 3601
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 17507,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "not_available",
+  "iterations": [
+   {
+    "input_tokens": 8,
+    "output_tokens": 1061,
+    "cache_read_input_tokens": 26509,
+    "cache_creation_input_tokens": 836,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 836
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-4-5-20251001": {
+   "inputTokens": 178,
+   "outputTokens": 7270,
+   "cacheReadInputTokens": 401948,
+   "cacheCreationInputTokens": 17507,
+   "webSearchRequests": 0,
+   "costUSD": 0.11173679999999997,
+   "contextWindow": 200000,
+   "maxOutputTokens": 32000,
+   "thinkingTokens": 3601,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 17507,
+   "canonicalModel": "claude-haiku-4-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 22,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "Based on my review of the Flask source code, here's the complete method call chain for exception handling:\n\n## **HTTP Exception with Handler**\n\n1. `wsgi_app`\n2. `request_context`\n3. `push`\n4. `full_dispatch_request`\n5. `request_started.send` (signal)\n6. `preprocess_request` (raises HTTPException)\n7. `handle_user_exception`\n8. `trap_http_exception`\n9. `handle_http_exception`\n10. `_find_error_handler`\n11. `ensure_sync`\n12. *(error handler called)*\n13. `finalize_request`\n14. `make_response`\n15. `process_response`\n16. `request_finished.send` (signal)\n17. `pop`\n18. `do_teardown_request`\n19. `request_tearing_down.send` (signal)\n20. `do_teardown_appcontext`\n21. `appcontext_popped.send` (signal)\n\n## **HTTP Exception without Handler**\n\nSame as above, except at step 11 `handle_http_exception` returns the exception object directly (no handler call).\n\n## **Unhandled Non-HTTP Exception with Error Handler**\n\n1. `wsgi_app`\n2. `request_context`\n3. `push`\n4. `full_dispatch_request`\n5. `request_started.send` (signal)\n6. `preprocess_request` or `dispatch_request` (raises Exception)\n7. `handle_user_exception`\n8. `_find_error_handler`\n9. `ensure_sync`\n10. *(error handler called)*\n11. `finalize_request`\n12. `make_response`\n13. `process_response`\n14. `request_finished.send` (signal)\n15. `pop`\n16. `do_teardown_request`\n17. `request_tearing_down.send` (signal)\n18. `do_teardown_appcontext`\n19. `appcontext_popped.send` (signal)\n\n## **Unhandled Non-HTTP Exception (500 Internal Server Error)**\n\n1. `wsgi_app`\n2. `request_context`\n3. `push`\n4. `full_dispatch_request`\n5. `request_started.send` (signal)\n6. `preprocess_request` or `dispatch_request` (raises Exception)\n7. `handle_user_exception` (re-raises if no handler)\n8. `handle_exception` (caught by wsgi_app)\n9. `got_request_exception.send` (signal)\n10. `log_exception`\n11. `_find_error_handler` (for 500)\n12. `ensure_sync`\n13. *(500 error handler called, if registered)*\n14. `finalize_request`\n15. `make_response`\n16. `process_response`\n17. `request_finished.send` (signal)\n18. `pop`\n19. `do_teardown_request`\n20. `request_tearing_down.send` (signal)\n21. `do_teardown_appcontext`\n22. `appcontext_popped.send` (signal)\n\nThe key difference: unhandled exceptions trigger `handle_exception` in `wsgi_app` (the outer try/except), which always sends the `got_request_exception` signal and logs before returning a 500 response.",
+ "ttft_ms": 1754,
+ "type": "result",
+ "duration_ms": 56078,
+ "uuid": "ff3b32de-5fee-40a0-93ce-c049cbf68723",
+ "ttft_stream_ms": 648,
+ "time_to_request_ms": 116,
+ "first_content_frame_ms": 648,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

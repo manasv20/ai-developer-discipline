@@ -1,0 +1,101 @@
+{
+ "duration_api_ms": 16087,
+ "stop_reason": "end_turn",
+ "session_id": "d20ec443-24d9-40f2-b3a5-c13af8c7b755",
+ "total_cost_usd": 0.0464402,
+ "usage": {
+  "input_tokens": 42,
+  "cache_creation_input_tokens": 15928,
+  "cache_read_input_tokens": 51472,
+  "output_tokens": 1879,
+  "output_tokens_details": {
+   "thinking_tokens": 1000
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 15928,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "not_available",
+  "iterations": [
+   {
+    "input_tokens": 8,
+    "output_tokens": 1333,
+    "cache_read_input_tokens": 11513,
+    "cache_creation_input_tokens": 13172,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 13172
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-4-5-20251001": {
+   "inputTokens": 42,
+   "outputTokens": 1879,
+   "cacheReadInputTokens": 51472,
+   "cacheCreationInputTokens": 15928,
+   "webSearchRequests": 0,
+   "costUSD": 0.0464402,
+   "contextWindow": 200000,
+   "maxOutputTokens": 32000,
+   "thinkingTokens": 1000,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 15928,
+   "canonicalModel": "claude-haiku-4-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 5,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "Based on the Flask source code, here's the complete function call chain for `flask run`, in order:\n\n1. **`main()`** (line 1121-1122) \u2014 Entry point\n2. **`FlaskGroup.main()`** \u2014 Inherited from Click, routes to the run command\n3. **`FlaskGroup.make_context()`** (line 657) \u2014 Creates `ScriptInfo` object for the CLI context\n4. **`FlaskGroup.parse_args()`** (line 678) \u2014 Parses CLI arguments \n5. **`FlaskGroup.get_command()`** (line 609) \u2014 Retrieves the \"run\" command\n6. **`run_command()`** (line 934) \u2014 The `flask run` command callback\n7. **`ScriptInfo.load_app()`** (line 333) \u2014 Loads the Flask application\n8. **`prepare_import()`** (line 200) \u2014 Prepares the module path for import\n9. **`locate_app()`** (line 241) \u2014 Locates the app by module name\n10. **`__import__()`** (Python built-in, line 245) \u2014 Actually imports the module\n11. **`find_best_app()`** (line 41) \u2014 Searches for a Flask instance by convention (`app`, `application`, or single Flask instance), *or*\n12. **`find_app_by_string()`** (line 120) \u2014 Parses and retrieves app by explicit name (e.g., `app:create_app()`)\n    - May call the app factory function (e.g., `create_app()`) if it's a function\n13. **`get_debug_flag()`** (line 972) \u2014 Determines debug mode\n14. **`show_server_banner()`** (line 980) \u2014 Displays startup messages\n15. **`run_simple()`** (line 982, from werkzeug) \u2014 Starts the development server\n\nThe critical loader is **`locate_app()`**, which uses **`find_best_app()`** to auto-discover the app or **`find_app_by_string()`** if you explicitly specified it via `--app` or `FLASK_APP`.",
+ "ttft_ms": 1745,
+ "type": "result",
+ "duration_ms": 16330,
+ "uuid": "557da181-9abe-4b0d-8a07-fd39789148d0",
+ "ttft_stream_ms": 725,
+ "time_to_request_ms": 90,
+ "first_content_frame_ms": 725,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

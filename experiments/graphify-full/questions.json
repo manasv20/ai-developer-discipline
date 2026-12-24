@@ -1,0 +1,8 @@
+[
+ {"id": "request", "question": "Trace the request lifecycle from app.wsgi_app() through dispatch_request() to the response. Name every Flask method in order.",
+  "key": ["wsgi_app", "full_dispatch_request", "preprocess_request", "dispatch_request", "ensure_sync", "finalize_request", "make_response", "process_response"]},
+ {"id": "errors", "question": "What happens when a view raises an exception? Name every Flask method involved in handling it, for both HTTP and unhandled exceptions, in order.",
+  "key": ["full_dispatch_request", "handle_user_exception", "handle_http_exception", "_find_error_handler", "handle_exception", "log_exception", "finalize_request"]},
+ {"id": "cli", "question": "How does the `flask run` command find and load the application? Name every function involved, in order.",
+  "key": ["load_app", "prepare_import", "locate_app", "find_best_app", "find_app_by_string"]}
+]

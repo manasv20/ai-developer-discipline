@@ -1,0 +1,101 @@
+{
+ "duration_api_ms": 28943,
+ "stop_reason": "end_turn",
+ "session_id": "26aa3f16-9ac6-4511-9e6f-7367019a5064",
+ "total_cost_usd": 0.05854770000000001,
+ "usage": {
+  "input_tokens": 106,
+  "cache_creation_input_tokens": 11552,
+  "cache_read_input_tokens": 183277,
+  "output_tokens": 3402,
+  "output_tokens_details": {
+   "thinking_tokens": 1313
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 11552,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "not_available",
+  "iterations": [
+   {
+    "input_tokens": 8,
+    "output_tokens": 958,
+    "cache_read_input_tokens": 19718,
+    "cache_creation_input_tokens": 591,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 591
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-4-5-20251001": {
+   "inputTokens": 106,
+   "outputTokens": 3402,
+   "cacheReadInputTokens": 183277,
+   "cacheCreationInputTokens": 11552,
+   "webSearchRequests": 0,
+   "costUSD": 0.05854770000000001,
+   "contextWindow": 200000,
+   "maxOutputTokens": 32000,
+   "thinkingTokens": 1313,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 11552,
+   "canonicalModel": "claude-haiku-4-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 13,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "Based on my analysis of the Flask source code, here's the complete method call sequence when a view raises an exception:\n\n## For HTTP Exceptions (HTTPException subclasses):\n\n1. **`wsgi_app()`** \u2014 Entry point, creates request context\n2. **`full_dispatch_request()`** \u2014 Main dispatch handler\n3. **`preprocess_request()`** \u2014 Runs before_request handlers\n4. **`dispatch_request()`** \u2014 Finds and executes the view function\n5. **`handle_user_exception()`** \u2014 Catches exception from dispatch\n6. **`trap_http_exception()`** \u2014 Checks if exception should be trapped\n7. **`handle_http_exception()`** \u2014 Handles HTTP exceptions\n8. **`_find_error_handler()`** \u2014 Looks for registered error handler\n9. **`ensure_sync()`** \u2014 Wraps async handlers if needed\n10. **`finalize_request()`** \u2014 Finalizes the response\n11. **`make_response()`** \u2014 Converts return value to Response\n12. **`process_response()`** \u2014 Runs after_request handlers\n\n## For Unhandled Exceptions (non-HTTPException):\n\nSame as above through **`handle_user_exception()`**, but if no error handler found:\n\n1. **`handle_user_exception()`** \u2014 Re-raises exception\n2. **`wsgi_app()`** catches it\n3. **`handle_exception()`** \u2014 Handles unhandled exceptions\n4. **`got_request_exception.send()`** \u2014 Signals exception\n5. **`log_exception()`** \u2014 Logs the exception (unless PROPAGATE_EXCEPTIONS)\n6. **`_find_error_handler()`** \u2014 Looks for 500 handler\n7. **`ensure_sync()`** \u2014 Wraps handler if async\n8. **`finalize_request(from_error_handler=True)`** \u2014 Finalizes with safe mode\n9. **`make_response()`** \u2014 Converts to Response\n10. **`process_response()`** \u2014 Runs after_request handlers\n\nThe key distinction: HTTP exceptions go through **`handle_http_exception()`** in `full_dispatch_request`, while truly unhandled exceptions escape to **`handle_exception()`** in `wsgi_app`.",
+ "ttft_ms": 1557,
+ "type": "result",
+ "duration_ms": 29132,
+ "uuid": "95069c4f-a1d8-4661-8d5a-0705ec1e84c1",
+ "ttft_stream_ms": 752,
+ "time_to_request_ms": 112,
+ "first_content_frame_ms": 752,
+ "queued_turn_count": 0,
+ "result_index": 0
+}

@@ -1,0 +1,101 @@
+{
+ "duration_api_ms": 19465,
+ "stop_reason": "end_turn",
+ "session_id": "6a2354fe-e350-49b0-8fd4-be4c082352b7",
+ "total_cost_usd": 0.03709,
+ "usage": {
+  "input_tokens": 42,
+  "cache_creation_input_tokens": 7764,
+  "cache_read_input_tokens": 84050,
+  "output_tokens": 2623,
+  "output_tokens_details": {
+   "thinking_tokens": 730
+  },
+  "server_tool_use": {
+   "web_search_requests": 0,
+   "web_fetch_requests": 0
+  },
+  "service_tier": "standard",
+  "cache_creation": {
+   "ephemeral_1h_input_tokens": 7764,
+   "ephemeral_5m_input_tokens": 0
+  },
+  "inference_geo": "not_available",
+  "iterations": [
+   {
+    "input_tokens": 8,
+    "output_tokens": 1192,
+    "cache_read_input_tokens": 20842,
+    "cache_creation_input_tokens": 898,
+    "cache_creation": {
+     "ephemeral_5m_input_tokens": 0,
+     "ephemeral_1h_input_tokens": 898
+    },
+    "type": "message"
+   }
+  ],
+  "speed": "standard",
+  "fallback_credit": null
+ },
+ "modelUsage": {
+  "claude-haiku-4-5-20251001": {
+   "inputTokens": 42,
+   "outputTokens": 2623,
+   "cacheReadInputTokens": 84050,
+   "cacheCreationInputTokens": 7764,
+   "webSearchRequests": 0,
+   "costUSD": 0.03709,
+   "contextWindow": 200000,
+   "maxOutputTokens": 32000,
+   "thinkingTokens": 730,
+   "cacheCreationEphemeral5mInputTokens": 0,
+   "cacheCreationEphemeral1hInputTokens": 7764,
+   "canonicalModel": "claude-haiku-4-5",
+   "provider": "firstParty",
+   "costBasis": "list"
+  }
+ },
+ "permission_denials": [],
+ "terminal_reason": "completed",
+ "fast_mode_state": "off",
+ "fast_mode_disabled_reason": "sdk_opt_in_required",
+ "subagent_stats": {
+  "spawned": 0,
+  "requested": {
+   "background": 0,
+   "foreground": 0,
+   "unset": 0
+  },
+  "started_in_background": 0,
+  "max_depth": 0,
+  "spawned_by_subagents": 0,
+  "completed": 0,
+  "failed": 0,
+  "killed": {
+   "parent": 0,
+   "user": 0,
+   "system": 0
+  },
+  "refused": {
+   "depth_limit": 0,
+   "concurrency_limit": 0,
+   "budget": 0
+  },
+  "by_type": {}
+ },
+ "safety_stops": 0,
+ "is_error": false,
+ "num_turns": 12,
+ "subtype": "success",
+ "api_error_status": null,
+ "result": "Based on the Flask source code, here's the complete request lifecycle trace from `wsgi_app()` through `dispatch_request()` to response:\n\n## Request Lifecycle - Method Call Order\n\n### Entry Point\n1. **`wsgi_app(environ, start_response)`** - Called by WSGI server\n   - Creates request context via `request_context(environ)`\n\n### Context Setup\n2. **`ctx.push()`** - Pushes request context onto stack\n\n### Request Dispatching\n3. **`full_dispatch_request(ctx)`** - Main dispatch coordinator\n   - Sends `request_started` signal\n   - Calls **`preprocess_request(ctx)`**:\n     - Runs `url_value_preprocessors`\n     - Runs `before_request_funcs`\n   - If preprocessor returns None:\n     - Calls **`dispatch_request(ctx)`**:\n       - Checks `raise_routing_exception()` if routing failed\n       - Or calls `make_default_options_response(ctx)` for OPTIONS\n       - Or executes view: `ensure_sync(view_function)(**view_args)`\n\n### Error Handling (if exception during dispatch)\n4. **`handle_user_exception(ctx, exception)`** - User exception handler\n   - Checks `trap_http_exception()`\n   - Calls `handle_http_exception(ctx, exception)` if HTTPException\n   - Else finds handler via `_find_error_handler()`\n   - Calls `ensure_sync(handler)(exception)`\n\n### Error Escalation (if unhandled)\n5. **`handle_exception(ctx, exception)`** - Unhandled exception handler\n   - Sends `got_request_exception` signal\n   - Calls `log_exception()`\n   - Wraps as `InternalServerError`\n   - Finds error handler via `_find_error_handler()`\n   - Falls through to `finalize_request()`\n\n### Response Finalization\n6. **`finalize_request(ctx, rv, from_error_handler=False)`**\n   - Calls **`make_response(rv)`** - Converts view return value to Response\n   - Calls **`process_response(ctx, response)`**:\n     - Runs `after_request_funcs` in reverse order\n     - Calls `_get_session()` and saves session via `session_interface.save_session()`\n   - Sends `request_finished` signal\n   - Returns Response object\n\n### WSGI Response\n7. **`response(environ, start_response)`** - WSGI callable invoked on Response\n\n### Cleanup\n8. **`ctx.pop(error)`** - Pops context (finally block)\n\n**Key pattern:** Exception handling diverges at step 3-4 but always converges back to `finalize_request()` before the WSGI response is sent.",
+ "ttft_ms": 1539,
+ "type": "result",
+ "duration_ms": 19636,
+ "uuid": "37d9c0c9-cf48-478d-9c5c-c0d460ab7601",
+ "ttft_stream_ms": 618,
+ "time_to_request_ms": 150,
+ "first_content_frame_ms": 618,
+ "queued_turn_count": 0,
+ "result_index": 0
+}
